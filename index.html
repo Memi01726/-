@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE THRESHOLD: ประตูสู่ปรโลก | Immersive Afterlife Exhibition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel, Noto Serif Thai, Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Serif+Thai:wght@300;400;500;600;700&family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        void: '#070709',
+                        abyss: '#0f0d15',
+                        mystic: '#1a1625',
+                        gold: {
+                            DEFAULT: '#d4af37',
+                            light: '#f3e5ab',
+                            dim: '#8a7020',
+                            glow: 'rgba(212, 175, 55, 0.25)'
+                        },
+                        parchment: '#e8e4d9',
+                        mist: '#9b95a6'
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        serifThai: ['"Noto Serif Thai"', 'serif'],
+                        sansThai: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Mystical Styling & Animations */
+        body {
+            background-color: #070709;
+            color: #e8e4d9;
+            font-family: 'Noto Serif Thai', serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Ambient Background Vignette & Noise Texture */
+        .bg-vignette {
+            background: radial-gradient(circle at 50% 40%, rgba(26, 22, 37, 0.55) 0%, rgba(7, 7, 9, 0.96) 85%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070709;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e283d;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+
+        /* Glowing Text & Borders */
+        .gold-glow-text {
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.45), 0 0 40px rgba(212, 175, 55, 0.15);
+        }
+
+        .card-mystic {
+            background: linear-gradient(145deg, rgba(26, 22, 37, 0.75) 0%, rgba(12, 10, 18, 0.9) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 10px 35px -5px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .card-mystic:hover {
+            border-color: rgba(212, 175, 55, 0.65);
+            box-shadow: 0 15px 45px -5px rgba(0, 0, 0, 0.9), 0 0 25px rgba(212, 175, 55, 0.18);
+            transform: translateY(-4px);
+        }
+
+        /* Screen Fade Transitions */
+        .stage-section {
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+        }
+        .stage-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(14px);
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+        }
+        .stage-active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+            position: relative;
+        }
+
+        /* Pulse Soul Lantern */
+        @keyframes pulseLantern {
+            0%, 100% { transform: scale(1); opacity: 0.85; filter: drop-shadow(0 0 8px rgba(212,175,55,0.6)); }
+            50% { transform: scale(1.12); opacity: 1; filter: drop-shadow(0 0 16px rgba(212,175,55,0.95)); }
+        }
+        .lantern-active {
+            animation: pulseLantern 3s infinite ease-in-out;
+        }
+
+        /* Rotating Sacred Geometry Ring */
+        @keyframes slowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spin-slow {
+            animation: slowSpin 60s linear infinite;
+        }
+        .spin-reverse-slow {
+            animation: slowSpin 80s linear infinite reverse;
+        }
+
+        /* Sound Equalizer Bars */
+        @keyframes eqWave {
+            0%, 100% { height: 4px; }
+            50% { height: 16px; }
+        }
+        .eq-bar-1 { animation: eqWave 1.2s infinite ease-in-out; }
+        .eq-bar-2 { animation: eqWave 0.9s infinite ease-in-out 0.2s; }
+        .eq-bar-3 { animation: eqWave 1.4s infinite ease-in-out 0.4s; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-gold/30 selection:text-gold-light">
+
+    <!-- Particle Canvas Background -->
+    <canvas id="spiritCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+    <div class="fixed inset-0 bg-vignette pointer-events-none z-0"></div>
+
+    <!-- Top Navigation & Audio Controller -->
+    <header class="relative z-30 w-full px-4 sm:px-8 py-4 flex items-center justify-between border-b border-gold/10 bg-void/60 backdrop-blur-md">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="confirmResetPrompt()">
+            <!-- Sacred Eye / Threshold SVG Icon -->
+            <svg class="w-7 h-7 text-gold" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4">
+                <circle cx="18" cy="18" r="15" stroke-dasharray="3 3" class="opacity-60"/>
+                <path d="M5 18C9 11 27 11 31 18C27 25 9 25 5 18Z"/>
+                <circle cx="18" cy="18" r="4" fill="currentColor" class="opacity-80"/>
+            </svg>
+            <div>
+                <span class="font-cinzel text-sm sm:text-base tracking-[0.2em] text-gold font-semibold block leading-none">THE THRESHOLD</span>
+                <span class="font-sansThai text-[11px] text-mist tracking-wider">นิทรรศการประตูสู่ปรโลก</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Life Insurance Planning Contact Button -->
+            <button onclick="openContactStage()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-gold/25 bg-mystic/60 hover:bg-gold/15 hover:border-gold/60 text-xs font-sansThai text-parchment transition-all cursor-pointer">
+                <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+                <span class="hidden md:inline">ติดต่อวางแผนประกันชีวิต</span>
+                <span class="md:hidden">วางแผนชีวิต</span>
+            </button>
+
+            <!-- Exhibition Archive Button (Always accessible) -->
+            <button id="btnOpenArchive" onclick="openModalArchive()" class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-full border border-gold/25 bg-mystic/60 hover:bg-gold/15 hover:border-gold/60 text-xs font-sansThai text-parchment transition-all cursor-pointer">
+                    <span class="w-[2px] h-1 bg-mist rounded-full transition-all" id="eq1"></span>
+                    <span class="w-[2px] h-1 bg-mist rounded-full transition-all" id="eq2"></span>
+                    <span class="w-[2px] h-1 bg-mist rounded-full transition-all" id="eq3"></span>
+                </div>
+                <span id="audioStatusText">เสียงบรรยากาศ: ปิด</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Exhibition Container -->
+    <main class="relative z-10 flex-grow flex items-center justify-center w-full max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
+
+        <!-- ========================================================= -->
+        <!-- STAGE 0: ENTRANCE / THE GATE                              -->
+        <!-- ========================================================= -->
+        <section id="stage-entrance" class="stage-section stage-active text-center max-w-3xl mx-auto flex flex-col items-center">
+            
+            <!-- Mystical Gate Portal Illustration -->
+            <div class="relative w-44 h-44 sm:w-56 sm:h-56 mb-8 flex items-center justify-center">
+                <svg class="absolute inset-0 w-full h-full text-gold/25 spin-slow" viewBox="0 0 200 200" fill="none" stroke="currentColor">
+                    <circle cx="100" cy="100" r="94" stroke-width="0.75" stroke-dasharray="4 6"/>
+                    <polygon points="100,10 178,145 22,145" stroke-width="0.6"/>
+                    <polygon points="100,190 178,55 22,55" stroke-width="0.6"/>
+                </svg>
+                <svg class="absolute inset-4 w-[calc(100%-2rem)] h-[calc(100%-2rem)] text-gold/40 spin-reverse-slow" viewBox="0 0 200 200" fill="none" stroke="currentColor">
+                    <circle cx="100" cy="100" r="85" stroke-width="1" stroke-dasharray="1 8"/>
+                    <rect x="40" y="40" width="120" height="120" stroke-width="0.6" transform="rotate(45 100 100)"/>
+                </svg>
+                <!-- Glowing Core Lantern -->
+                <div class="relative z-10 w-20 h-20 rounded-full bg-gradient-to-b from-gold/30 to-mystic border border-gold/60 flex items-center justify-center shadow-[0_0_45px_rgba(212,175,55,0.4)]">
+                    <svg class="w-9 h-9 text-gold-light lantern-active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+                        <path d="M12 2L14.5 7H9.5L12 2Z"/>
+                        <path d="M7 7H17L19 14L12 21L5 14L7 7Z"/>
+                        <circle cx="12" cy="13" r="2.2" fill="currentColor"/>
+                    </svg>
+                </div>
+            </div>
+
+            <p class="font-cinzel text-xs sm:text-sm tracking-[0.35em] text-gold uppercase mb-3">
+                Immersive Psychological & Thanatology Exhibition
+            </p>
+            <h1 class="font-cinzel text-4xl sm:text-6xl font-bold tracking-wider text-parchment gold-glow-text mb-2">
+                THE THRESHOLD
+            </h1>
+            <h2 class="font-serifThai text-2xl sm:text-3xl font-medium text-gold-light mb-6">
+                ประตูสู่ปรโลก : เมื่อลมหายใจสุดท้ายสิ้นสุดลง
+            </h2>
+
+            <p class="font-serifThai text-base sm:text-lg text-parchment/85 leading-relaxed max-w-2xl mb-8 font-light">
+                "มนุษย์ทุกอารยธรรมต่างสร้างแผนที่สำหรับดินแดนที่ไม่มีใครเคยกลับมาเล่าขาน... 
+                ก้าวเข้าสู่โถงนิทรรศการแห่งจิตใต้สำนึก สวมบทบาทตัวแทนแห่งดวงวิญญาณ 
+                และค้นพบว่าแท้จริงแล้ว <span class="text-gold font-normal">จิตใจของคุณโหยหาโลกหลังความตายแบบใด</span>"
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+                <button onclick="enterExhibition()" class="group relative px-8 py-4 rounded-full bg-gradient-to-r from-gold-dim via-gold to-gold-dim text-void font-sansThai font-medium text-base tracking-wide shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:shadow-[0_0_45px_rgba(212,175,55,0.75)] transition-all duration-300 flex items-center gap-3 cursor-pointer">
+                    <span>ก้าวข้ามธรณีประตู (เริ่มสำรวจ)</span>
+                    <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </button>
+            </div>
+
+            <p class="mt-5 text-xs font-sansThai text-mist/80 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                แนะนำให้เปิดเสียงเพื่อสัมผัสบรรยากาศดนตรีสังเคราะห์คลอตลอดการเดินทาง
+            </p>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STAGE 1: CHARACTER ARCHETYPE SELECTION                    -->
+        <!-- ========================================================= -->
+        <section id="stage-characters" class="stage-section stage-hidden w-full">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="font-sansThai text-xs tracking-[0.25em] text-gold uppercase block mb-2">ห้องที่ ๑ • โถงแห่งตัวตน</span>
+                <h2 class="font-serifThai text-2xl sm:text-4xl font-semibold text-parchment mb-3">จงเลือก "ภาชนะแห่งดวงวิญญาณ" ของคุณ</h2>
+                <p class="font-serifThai text-sm sm:text-base text-mist leading-relaxed">
+                    ก่อนก้าวเข้าสู่ห้วงคำถามเบื้องลึก โปรดเลือกตัวแทนจิตวิญญาณที่สะท้อนแก่นแท้ในการมองโลกของคุณมากที่สุด
+                </p>
+            </div>
+
+            <div id="characterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Character cards will be injected by JavaScript -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STAGE 2: PSYCHOLOGICAL & PHILOSOPHICAL CHAMBER            -->
+        <!-- ========================================================= -->
+        <section id="stage-quiz" class="stage-section stage-hidden w-full max-w-3xl mx-auto">
+            <!-- Top Indicator: Selected Archetype & Soul Lantern Progress -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8 pb-4 border-b border-gold/15">
+                <div class="flex items-center gap-3">
+                    <div id="quizAvatarBadge" class="w-10 h-10 rounded-full bg-mystic border border-gold/50 flex items-center justify-center text-gold"></div>
+                    <div>
+                        <span class="text-[11px] font-sansThai text-mist block">ตัวแทนจิตวิญญาณ</span>
+                        <span id="quizArchetypeName" class="text-sm font-serifThai text-gold-light font-medium">นักปรัชญาผู้ตั้งคำถาม</span>
+                    </div>
+                </div>
+
+                <!-- 6 Soul Lanterns Progress -->
+                <div class="flex flex-col items-center sm:items-end">
+                    <span id="questionCounterText" class="text-xs font-sansThai text-mist mb-1.5">ด่านทดสอบที่ 1 จาก 6</span>
+                    <div id="lanternProgressContainer" class="flex items-center gap-2.5">
+                        <!-- Lantern dots injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="questionCard" class="card-mystic rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+                <div class="mb-2">
+                    <span id="questionThemeTag" class="inline-block px-3 py-1 rounded-full bg-gold/10 border border-gold/30 text-gold text-xs font-sansThai">
+                        มิติแห่งความกลัวและความไม่รู้
+                    </span>
+                </div>
+                
+                <h3 id="questionText" class="font-serifThai text-xl sm:text-2xl font-medium text-parchment leading-relaxed mt-3 mb-7">
+                    กำลังโหลดคำถาม...
+                </h3>
+
+                <!-- Answer Choices -->
+                <div id="optionsContainer" class="space-y-3.5">
+                    <!-- Options injected via JS -->
+                </div>
+
+                <!-- Psychological Reflection Overlay (Shown briefly after picking an answer) -->
+                <div id="reflectionOverlay" class="hidden mt-6 pt-5 border-t border-gold/25 animate-fadeIn">
+                    <div class="flex items-start gap-3.5 bg-void/70 p-4 rounded-xl border border-gold/20">
+                        <svg class="w-6 h-6 text-gold shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                        <div class="flex-grow">
+                            <span class="text-xs font-sansThai text-gold tracking-wider uppercase block mb-1">เสียงสะท้อนจากจิตใต้สำนึก</span>
+                            <p id="reflectionText" class="font-serifThai text-sm sm:text-base text-parchment/90 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-5 flex justify-end">
+                        <button id="nextQuestionBtn" onclick="proceedToNextQuestion()" class="px-6 py-2.5 rounded-full bg-gold/20 hover:bg-gold text-gold-light hover:text-void border border-gold/50 font-sansThai text-sm font-medium transition-all flex items-center gap-2 cursor-pointer">
+                            <span id="nextBtnLabel">ก้าวต่อไป</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STAGE 3: THE AFTERLIFE REALM REVEAL & EXHIBITION          -->
+        <!-- ========================================================= -->
+        <section id="stage-result" class="stage-section stage-hidden w-full max-w-4xl mx-auto">
+            <div class="text-center mb-8">
+                <span class="font-sansThai text-xs tracking-[0.25em] text-gold uppercase block mb-2">ห้องที่ ๓ • จุดหมายปลายทางของจิตวิญญาณ</span>
+                <h2 class="font-serifThai text-2xl sm:text-4xl font-semibold text-parchment">คำทำนายแห่งปรโลกของคุณ</h2>
+            </div>
+
+            <!-- Main Result Card -->
+            <div class="card-mystic rounded-3xl p-6 sm:p-10 mb-8 relative overflow-hidden">
+                <!-- Decorative Top Glow -->
+                <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-48 bg-gold/15 blur-3xl pointer-events-none"></div>
+
+                <div class="flex flex-col md:flex-row items-center gap-6 md:gap-8 pb-8 border-b border-gold/20">
+                    <!-- Realm Emblem -->
+                    <div id="resultEmblem" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-br from-mystic to-void border border-gold/50 flex items-center justify-center text-gold shrink-0 shadow-[0_0_30px_rgba(212,175,55,0.25)]">
+                        <!-- SVG injected via JS -->
+                    </div>
+
+                    <div class="text-center md:text-left">
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
+                            <span id="resultTraditionBadge" class="px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-gold text-xs font-sansThai">
+                                พุทธศาสนา / ฮินดู
+                            </span>
+                            <span id="resultArchetypeMatch" class="px-3 py-1 rounded-full bg-mystic border border-parchment/20 text-mist text-xs font-sansThai">
+                                สะท้อนตัวตน: นักเดินทางผู้ปล่อยวาง
+                            </span>
+                        </div>
+                        <h3 id="resultRealmTitle" class="font-serifThai text-2xl sm:text-3xl font-bold text-gold-light gold-glow-text mb-2">
+                            สังสารวัฏและนิพพาน (Samsara & Nirvana)
+                        </h3>
+                        <p id="resultSubtitle" class="font-serifThai text-base sm:text-lg text-parchment/90 italic">
+                            "การสิ้นสุดของความยึดมั่น คืออิสรภาพที่แท้จริงเหนือกาลเวลา"
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Deep Analysis Columns: Psychology vs Comparative Religion -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-8">
+                    <!-- Psychological Perspective -->
+                    <div class="bg-void/60 rounded-2xl p-5 sm:p-6 border border-gold/15">
+                        <div class="flex items-center gap-2.5 text-gold mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                            <h4 class="font-sansThai text-sm font-medium tracking-wide uppercase">มิติทางจิตวิทยาเชิงลึก</h4>
+                        </div>
+                        <p id="resultPsychText" class="font-serifThai text-sm sm:text-base text-parchment/85 leading-relaxed">
+                            คำอธิบายทางจิตวิทยา...
+                        </p>
+                    </div>
+
+                    <!-- Anthropological & Belief Perspective -->
+                    <div class="bg-void/60 rounded-2xl p-5 sm:p-6 border border-gold/15">
+                        <div class="flex items-center gap-2.5 text-gold mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <h4 class="font-sansThai text-sm font-medium tracking-wide uppercase">มิติมานุษยวิทยาและคติความเชื่อ</h4>
+                        </div>
+                        <p id="resultBeliefText" class="font-serifThai text-sm sm:text-base text-parchment/85 leading-relaxed">
+                            คำอธิบายทางความเชื่อ...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Affinity Breakdown Bars -->
+                <div class="mt-8 pt-6 border-t border-gold/15">
+                    <h4 class="font-sansThai text-xs text-mist uppercase tracking-wider mb-4">ดัชนีความสอดคล้องของจิตวิญญาณคุณกับ 6 คติปรโลก</h4>
+                    <div id="affinityBarsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+                        <!-- Bars injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons at Bottom of Result -->
+            <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
+                <button onclick="openContactStage()" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-gradient-to-r from-gold-dim via-gold to-gold-dim text-void font-sansThai font-medium text-sm hover:shadow-[0_0_35px_rgba(212,175,55,0.65)] transition-all shadow-[0_0_25px_rgba(212,175,55,0.35)] flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    <span>ติดต่อวางแผนประกันชีวิต (ส่งต่อความห่วงใย)</span>
+                </button>
+
+                <button onclick="openModalArchive()" class="w-full sm:w-auto px-7 py-3.5 rounded-full border border-gold/50 bg-mystic/80 hover:bg-gold/15 text-gold-light font-sansThai font-medium text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    </svg>
+                    <span>สำรวจความเชื่ออื่นๆ (ครบทั้ง 6 ภพภูมิ)</span>
+                </button>
+
+                <button onclick="resetJourney()" class="w-full sm:w-auto px-7 py-3.5 rounded-full border border-gold/40 bg-mystic/70 hover:bg-gold/15 text-parchment font-sansThai text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>เริ่มต้นการเดินทางใหม่</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STAGE 4: LIFE INSURANCE PLANNING & LEGACY CONTACT         -->
+        <!-- ========================================================= -->
+        <section id="stage-contact" class="stage-section stage-hidden w-full max-w-3xl mx-auto">
+            <div class="text-center mb-8">
+                <span class="font-sansThai text-xs tracking-[0.25em] text-gold uppercase block mb-2">ห้องที่ ๔ • พันธสัญญาแห่งความห่วงใย</span>
+                <h2 class="font-serifThai text-2xl sm:text-4xl font-semibold text-parchment mb-3">ติดต่อวางแผนประกันชีวิต</h2>
+                <p class="font-serifThai text-sm sm:text-base text-mist max-w-xl mx-auto leading-relaxed">
+                    "เมื่อเข้าใจความไม่แน่นอนของชีวิต... การวางแผนส่งต่อความรักและความมั่นคงให้คนข้างหลัง คือสิ่งสุดท้ายที่จับต้องได้"
+                </p>
+            </div>
+
+            <!-- Main Contact Card -->
+            <div class="card-mystic rounded-3xl p-7 sm:p-10 relative overflow-hidden text-center">
+                <!-- Ambient Top Glow -->
+                <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-44 bg-gold/15 blur-3xl pointer-events-none"></div>
+
+                <!-- Protective Shield & Lantern Emblem -->
+                <div class="relative w-24 h-24 mx-auto mb-6 flex items-center justify-center">
+                    <svg class="absolute inset-0 w-full h-full text-gold/30 spin-slow" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                        <circle cx="50" cy="50" r="46" stroke-width="0.8" stroke-dasharray="3 5"/>
+                    </svg>
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-mystic to-void border border-gold/60 flex items-center justify-center text-gold shadow-[0_0_30px_rgba(212,175,55,0.3)]">
+                        <svg class="w-8 h-8 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <span class="inline-block px-3.5 py-1 rounded-full bg-gold/10 border border-gold/30 text-gold text-xs font-sansThai tracking-wider mb-3">
+                    ที่ปรึกษาและวางแผนประกันชีวิต • Life Protection Planner
+                </span>
+
+                <h3 class="font-serifThai text-2xl sm:text-3xl font-bold text-gold-light gold-glow-text mb-2">
+                    นางสาวธัญวลัย โอบนิธิพันธ์ (มีมี่)
+                </h3>
+
+                <p class="font-serifThai text-sm sm:text-base text-parchment/85 max-w-lg mx-auto mb-8 leading-relaxed">
+                    พร้อมให้คำปรึกษาการวางแผนความคุ้มครองชีวิต สุขภาพ และการส่งต่อหลักประกันที่มั่นคง เพื่อคนที่คุณรักในวันที่คุณไม่อยู่
+                </p>
+
+                <!-- Phone Number Display Box -->
+                <div class="max-w-md mx-auto bg-void/75 rounded-2xl p-5 sm:p-6 border border-gold/25 mb-8">
+                    <span class="text-xs font-sansThai text-mist uppercase tracking-widest block mb-1.5">หมายเลขโทรศัพท์ติดต่อโดยตรง</span>
+                    <a href="tel:0659252594" class="font-cinzel text-2xl sm:text-3xl font-bold tracking-[0.15em] text-gold hover:text-gold-light transition-colors block mb-5">
+                        065-925-2594
+                    </a>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <a href="tel:0659252594" onclick="audioEngine.playSelectSFX()" class="w-full sm:w-auto flex-1 px-5 py-3 rounded-full bg-gradient-to-r from-gold-dim via-gold to-gold-dim text-void font-sansThai font-medium text-sm shadow-[0_0_20px_rgba(212,175,55,0.35)] hover:shadow-[0_0_30px_rgba(212,175,55,0.65)] transition-all flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                            </svg>
+                            <span>โทรปรึกษาทันที</span>
+                        </a>
+
+                        <button id="copyPhoneBtn" onclick="copyAdvisorPhone()" class="w-full sm:w-auto flex-1 px-5 py-3 rounded-full border border-gold/40 bg-mystic/80 hover:bg-gold/15 text-parchment font-sansThai text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            <span id="copyPhoneLabel">คัดลอกเบอร์โทร</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Back Links -->
+                <div class="pt-6 border-t border-gold/15 flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-sansThai">
+                    <button onclick="returnFromContact()" class="px-5 py-2.5 rounded-full border border-gold/30 bg-void/60 hover:border-gold text-gold-light transition-all flex items-center gap-2 cursor-pointer">
+                        <span>← กลับสู่ห้องนิทรรศการก่อนหน้า</span>
+                    </button>
+                    <button onclick="openModalArchive()" class="px-5 py-2.5 rounded-full border border-mist/25 bg-void/60 hover:border-gold/50 text-parchment/85 transition-all cursor-pointer">
+                        เปิดคลังคติความเชื่อ (6 ภพภูมิ)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: COMPARATIVE AFTERLIFE EXHIBITION ARCHIVE           -->
+    <!-- ========================================================= -->
+    <div id="archiveModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-void/90 backdrop-blur-lg">
+        <div class="card-mystic w-full max-w-5xl max-h-[90vh] rounded-3xl flex flex-col overflow-hidden border border-gold/40">
+            <!-- Modal Header -->
+            <div class="px-6 py-5 border-b border-gold/20 flex items-center justify-between bg-abyss/90">
+                <div>
+                    <span class="font-cinzel text-xs tracking-[0.2em] text-gold block">COMPARATIVE THANATOLOGY ARCHIVE</span>
+                    <h3 class="font-serifThai text-xl sm:text-2xl font-semibold text-parchment">คลังนิทรรศการโลกหลังความตายใน 6 คติความเชื่อ</h3>
+                </div>
+                <button onclick="closeModalArchive()" class="w-10 h-10 rounded-full border border-gold/30 flex items-center justify-center text-mist hover:text-gold hover:border-gold transition-all cursor-pointer" aria-label="ปิดหน้าต่าง">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body: Tabs + Detailed View -->
+            <div class="flex-grow overflow-y-auto p-6 sm:p-8">
+                <!-- Realm Selector Pills -->
+                <div id="archiveTabs" class="flex flex-wrap gap-2 mb-6">
+                    <!-- Tabs generated by JS -->
+                </div>
+
+                <!-- Selected Realm Exhibition Display -->
+                <div id="archiveDetailContent" class="bg-void/70 rounded-2xl p-6 sm:p-8 border border-gold/20">
+                    <!-- Content generated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Non-blocking Toast / Reset Confirmation Modal -->
+    <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-void/85 backdrop-blur-md">
+        <div class="card-mystic max-w-md w-full rounded-2xl p-6 text-center border border-gold/40">
+            <h4 class="font-serifThai text-xl text-gold-light mb-2">ย้อนกลับสู่ประตูทางเข้า?</h4>
+            <p class="font-serifThai text-sm text-mist mb-6">ความคืบหน้าในการเดินทางปัจจุบันของคุณจะถูกรีเซ็ต เพื่อเริ่มต้นบททดสอบใหม่</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeResetPrompt()" class="px-5 py-2.5 rounded-full border border-mist/30 text-sm font-sansThai text-parchment hover:bg-white/5 cursor-pointer">อยู่ในห้องนี้ต่อ</button>
+                <button onclick="executeResetFromPrompt()" class="px-5 py-2.5 rounded-full bg-gold text-void text-sm font-sansThai font-medium hover:bg-gold-light cursor-pointer">กลับสู่ประตูทางเข้า</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative z-10 w-full py-4 px-6 border-t border-gold/10 text-center text-xs font-sansThai text-mist/60 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
+        <span>THE THRESHOLD • นิทรรศการเชิงโต้ตอบเพื่อสำรวจปรัชญาความตายและจิตวิทยามนุษย์</span>
+        <span class="hidden sm:inline text-gold/30">|</span>
+        <button onclick="openContactStage()" class="text-gold/80 hover:text-gold underline underline-offset-4 transition-colors cursor-pointer">
+            ติดต่อวางแผนประกันชีวิต: นางสาวธัญวลัย โอบนิธิพันธ์ (มีมี่) 065-925-2594
+        </button>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT: DATA, AUDIO ENGINE, PARTICLES & GAME LOGIC    -->
+    <!-- ========================================================= -->
+    <script>
+        /**
+         * 1. DATA ARCHITECTURE: CHARACTERS, QUESTIONS, AND 6 AFTERLIFE REALMS
+         */
+        const ARCHETYPES = [
+            {
+                id: 'seeker',
+                name: 'นักปรัชญาผู้ตั้งคำถาม',
+                engTitle: 'THE SEEKER',
+                quote: '"ความตายไม่ใช่จุดจบ แต่คือปริศนาสุดท้ายที่รอการคลี่คลาย"',
+                desc: 'ผู้ขับเคลื่อนด้วยเหตุผล ความสงสัยใคร่รู้ และการแสวงหาสัจธรรมเบื้องหลังการมีอยู่ของจักรวาล',
+                bonuses: { void: 2, samsara: 2, greek: 1 },
+                svg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+                        <polygon points="12,7 14.5,12 12,17 9.5,12" fill="currentColor" fill-opacity="0.3"/>
+                      </svg>`
+            },
+            {
+                id: 'devoted',
+                name: 'ผู้ยึดมั่นในสายใย',
+                engTitle: 'THE DEVOTED',
+                quote: '"ตราบใดที่ยังมีคนจดจำ ลมหายใจของเราก็ไม่เคยดับสูญ"',
+                desc: 'ผู้ให้ความสำคัญกับความรัก ความผูกพัน ความทรงจำ และสายสัมพันธ์ที่เชื่อมโยงผู้คนข้ามกาลเวลา',
+                bonuses: { ancestor: 2, abrahamic: 2, greek: 1 },
+                svg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        <circle cx="12" cy="10" r="2" fill="currentColor" fill-opacity="0.4"/>
+                      </svg>`
+            },
+            {
+                id: 'wanderer',
+                name: 'นักเดินทางผู้ปล่อยวาง',
+                engTitle: 'THE WANDERER',
+                quote: '"เราเป็นเพียงสายลมที่พัดผ่านฤดูกาล ก่อนคืนสู่ผืนฟ้ากว้าง"',
+                desc: 'ผู้มองชีวิตเป็นการเดินทางชั่วคราว ยอมรับความเปลี่ยนแปลงและพร้อมสละอัตตาเมื่อถึงเวลา',
+                bonuses: { samsara: 2, ancestor: 2, void: 1 },
+                svg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                        <path d="M8 14c2-2 5-2 7 0" stroke-linecap="round"/>
+                      </svg>`
+            },
+            {
+                id: 'penitent',
+                name: 'ผู้แบกรับตราบาปและบทเรียน',
+                engTitle: 'THE PENITENT',
+                quote: '"ทุกการกระทำย่อมทิ้งรอยเท้า และตาชั่งแห่งความจริงไม่เคยลำเอียง"',
+                desc: 'ผู้เชื่อมั่นในความยุติธรรมทางศีลธรรม ผลลัพธ์ของการกระทำ และการชำระล้างจิตวิญญาณให้บริสุทธิ์',
+                bonuses: { egypt: 3, abrahamic: 2, samsara: 1 },
+                svg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                        <path d="M12 3v18M5 8h14"/>
+                        <path d="M5 8l-2 6h4l-2-6zM19 8l-2 6h4l-2-6z"/>
+                        <circle cx="12" cy="18" r="2"/>
+                      </svg>`
+            }
+        ];
+
+        const QUESTIONS = [
+            {
+                theme: 'มิติที่ ๑ • เผชิญหน้ากับความไม่รู้',
+                question: 'หากคุณยืนอยู่ริมหน้าผาที่เบื้องล่างปกคลุมด้วยม่านหมอกหนาทึบจนมองไม่เห็นก้นเหว ความรู้สึกแรกที่ผุดขึ้นในใจคืออะไร?',
+                options: [
+                    {
+                        text: 'ความสงบนิ่ง... เหมือนได้ปลดเปลื้องภาระหนักอึ้งทั้งหมดที่แบกมาตลอดทาง',
+                        reflection: 'จิตใต้สำนึกของคุณมองความสิ้นสุดว่าเป็นการพักผ่อนและการหลุดพ้นจากความทุกข์ทางกายและใจ',
+                        weights: { samsara: 2, void: 2 }
+                    },
+                    {
+                        text: 'ความอาลัยอาวรณ์... อยากหันกลับไปมองคนที่ยังยืนอยู่ข้างหลังเป็นครั้งสุดท้าย',
+                        reflection: 'ความรักและความผูกพันคือสมอเรือที่ยึดเหนี่ยวตัวตนของคุณไว้กับโลกใบนี้',
+                        weights: { ancestor: 2, greek: 2 }
+                    },
+                    {
+                        text: 'ความยำเกรงและตั้งคำถาม... ใครหรือสิ่งใดกันแน่ที่รอคอยอยู่เบื้องหลังม่านหมอกนั้น',
+                        reflection: 'คุณเชื่อว่าจักรวาลมีระเบียบแบบแผนและมีผู้สร้างหรือกลไกที่คอยเฝ้ามองการเดินทางของจิตวิญญาณ',
+                        weights: { abrahamic: 2, egypt: 2 }
+                    },
+                    {
+                        text: 'ความอยากรู้อยากเห็น... อยากก้าวเท้าออกไปเพื่อพิสูจน์ว่าความจริงเบื้องล่างคืออะไร',
+                        reflection: 'ปัญญาและการแสวงหาคำตอบคือพลังขับเคลื่อนหลัก แม้ในวาระสุดท้ายของชีวิต',
+                        weights: { void: 2, greek: 1, samsara: 1 }
+                    }
+                ]
+            },
+            {
+                theme: 'มิติที่ ๒ • ตาชั่งแห่งความยุติธรรม',
+                question: 'เมื่อนึกถึงความอยุติธรรมและความเจ็บปวดที่เกิดขึ้นบนโลกใบนี้ คุณเชื่อว่าบทสรุปของมันควรเป็นอย่างไร?',
+                options: [
+                    {
+                        text: 'ทุกการกระทำต้องถูกชั่งตวงอย่างเที่ยงตรง ผู้บริสุทธิ์ต้องได้รับรางวัล และผู้ทำผิดต้องชดใช้',
+                        reflection: 'คุณโหยหาความยุติธรรมเชิงสัมบูรณ์ (Absolute Justice) ที่ช่วยเยียวยาความไม่เท่าเทียมในโลกมนุษย์',
+                        weights: { egypt: 3, abrahamic: 2 }
+                    },
+                    {
+                        text: 'ไม่มีใครลงโทษใคร แต่จิตวิญญาณต้องเรียนรู้บทเรียนซ้ำแล้วซ้ำเล่าจนกว่าจะเข้าใจอย่างถ่องแท้',
+                        reflection: 'คุณมองความผิดพลาดเป็นกระบวนการเรียนรู้และวิวัฒนาการทางจิตวิญญาณมากกว่าการลงทัณฑ์',
+                        weights: { samsara: 3, greek: 1 }
+                    },
+                    {
+                        text: 'ความดีและความชั่วเป็นเพียงสมมติของมนุษย์ สุดท้ายธรรมชาติจะโอบกอดทุกสิ่งกลับคืนสู่ความเท่าเทียม',
+                        reflection: 'คุณมองเห็นความกลมกลืนของสรรพสิ่งเหนือการตัดสินถูกผิดแบบทวิลักษณ์',
+                        weights: { ancestor: 2, void: 2 }
+                    },
+                    {
+                        text: 'เกียรติยศและความกล้าหาญในการเผชิญหน้ากับชะตากรรมต่างหาก ที่จะถูกจารึกไว้ชั่วนิรันดร์',
+                        reflection: 'คุณให้คุณค่ากับศักดิ์ศรีความเป็นมนุษย์และการยืนหยัดอย่างสง่างามท่ามกลางความโกลาหล',
+                        weights: { greek: 3, egypt: 1 }
+                    }
+                ]
+            },
+            {
+                theme: 'มิติที่ ๓ • สาระแห่งความทรงจำ',
+                question: 'สมมติว่าคุณสามารถนำ "สิ่งเดียว" ติดตัวข้ามผ่านประตูแห่งความตายไปได้ คุณจะเลือกสิ่งใด?',
+                options: [
+                    {
+                        text: 'ความทรงจำทั้งหมดเกี่ยวกับคนที่ฉันรัก แม้มันจะมาพร้อมกับความเจ็บปวดจากการพลัดพราก',
+                        reflection: 'สำหรับคุณ การสูญเสียความทรงจำคือความตายที่แท้จริงยิ่งกว่าการสูญเสียร่างกาย',
+                        weights: { greek: 2, ancestor: 2, abrahamic: 1 }
+                    },
+                    {
+                        text: 'หัวใจที่เบาสบาย ปราศจากความโกรธแค้น ความเสียใจ หรือสิ่งค้างคาใดๆ',
+                        reflection: 'คุณตระหนักว่าความบริสุทธิ์และความสงบภายในคือกุญแจสำคัญในการก้าวข้ามธรณีประตู',
+                        weights: { egypt: 3, samsara: 2 }
+                    },
+                    {
+                        text: 'ไม่นำอะไรติดตัวไปเลย... เพราะการปล่อยวางทุกสิ่งคืออิสรภาพที่แท้จริง',
+                        reflection: 'คุณพร้อมที่จะสละอัตตาและตัวตนเดิม เพื่อหลอมรวมเข้ากับสภาวะที่ไร้ขอบเขต',
+                        weights: { void: 3, samsara: 2 }
+                    },
+                    {
+                        text: 'คำอธิษฐานและศรัทธาอันมั่นคง เพื่อขอให้ได้พบกับแสงสว่างและคนรักอีกครั้งในดินแดนนิรันดร์',
+                        reflection: 'ความหวังและพันธสัญญาทางจิตวิญญาณคือแสงนำทางที่ทำให้คุณไม่หวาดกลัวความมืด',
+                        weights: { abrahamic: 3, ancestor: 1 }
+                    }
+                ]
+            },
+            {
+                theme: 'มิติที่ ๔ • ตัวตนและอัตตา',
+                question: 'หากเปรียบ "ตัวตน" (Self) ของคุณเป็นปรากฏการณ์หนึ่งในธรรมชาติ คุณรู้สึกว่าตัวเองใกล้เคียงกับสิ่งใดมากที่สุด?',
+                options: [
+                    {
+                        text: 'หยดน้ำที่ระเหยขึ้นสู่ท้องฟ้า และตกลงมาเป็นสายฝนหล่อเลี้ยงผืนป่าเดิมซ้ำแล้วซ้ำเล่า',
+                        reflection: 'คุณมองว่าชีวิตเป็นวัฏจักรที่หมุนเวียนเปลี่ยนรูป แต่ไม่เคยสูญหายไปจากระบบนิเวศของจักรวาล',
+                        weights: { ancestor: 3, samsara: 2 }
+                    },
+                    {
+                        text: 'เปลวเทียนที่ส่องสว่างในความมืด เมื่อเทียนหมดเล่ม เปลวไฟก็ดับลงอย่างสงบไร้ร่องรอย',
+                        reflection: 'คุณยอมรับความชั่วคราวของชีวิตอย่างกล้าหาญ และเห็นความงามในความสิ้นสุดที่สมบูรณ์',
+                        weights: { void: 3, samsara: 1 }
+                    },
+                    {
+                        text: 'นักเดินทางที่พลัดถิ่นจากบ้านเกิดอันแสนไกล และกำลังรอวันได้กลับคืนสู่อ้อมกอดของพระผู้สร้าง',
+                        reflection: 'ลึกๆ แล้วคุณรู้สึกว่าโลกใบนี้เป็นเพียงที่พำนักชั่วคราว และมี "บ้านที่แท้จริง" รออยู่',
+                        weights: { abrahamic: 3, egypt: 1 }
+                    },
+                    {
+                        text: 'เรื่องเล่าหรือบทกวีที่ถูกขับขาน แม้ผู้ประพันธ์จะจากไป แต่เรื่องราวยังคงมีชีวิตอยู่ในใจผู้ฟัง',
+                        reflection: 'คุณมองความหมายของการมีอยู่ผ่านคุณค่าและร่องรอยที่สลักไว้ในความทรงจำของโลก',
+                        weights: { greek: 3, ancestor: 1 }
+                    }
+                ]
+            },
+            {
+                theme: 'มิติที่ ๕ • สิ่งที่หลงเหลือไว้เบื้องหลัง',
+                question: 'ในงานอำลาครั้งสุดท้ายของคุณ หากคุณสามารถแอบมองลงมาจากมุมหนึ่งของห้อง คุณอยากเห็นภาพใดมากที่สุด?',
+                options: [
+                    {
+                        text: 'ผู้คนยิ้มทั้งน้ำตา เล่าเรื่องราวความสุขที่เราเคยมีร่วมกัน และใช้ชีวิตต่อไปอย่างเข้มแข็ง',
+                        reflection: 'ความปรารถนาสูงสุดของคุณคือการเป็นพลังใจและรากฐานที่อบอุ่นให้คนรุ่นหลังเติบโตต่อไป',
+                        weights: { ancestor: 3, greek: 2 }
+                    },
+                    {
+                        text: 'ความเงียบสงบ เรียบง่าย ไร้พิธีรีตอง เพื่อให้ธรรมชาติทำหน้าที่คืนร่างกายสู่ผืนดินอย่างรวดเร็ว',
+                        reflection: 'คุณไม่ยึดติดกับเปลือกนอกหรือรูปกาย และมองความตายเป็นเรื่องธรรมดาสามัญที่สุดของชีวิต',
+                        weights: { void: 2, samsara: 2 }
+                    },
+                    {
+                        text: 'ผู้คนร่วมกันสวดภาวนา ส่งแรงอธิษฐานให้ดวงวิญญาณของฉันเดินทางสู่สุคติอย่างปลอดภัย',
+                        reflection: 'คุณเชื่อในพลังเชื่อมโยงระหว่างโลกคนเป็นและโลกคนตายผ่านความปรารถนาดีและพิธีกรรมศักดิ์สิทธิ์',
+                        weights: { abrahamic: 2, egypt: 2, ancestor: 1 }
+                    },
+                    {
+                        text: 'ใครสักคนหยิบหนังสือหรือผลงานที่ฉันเคยสร้างไว้ขึ้นมาอ่าน และได้ค้นพบแรงบันดาลใจใหม่',
+                        reflection: 'คุณเชื่อว่าปัญญาและจิตวิญญาณของมนุษย์สามารถส่งต่อและจุดประกายให้ผู้อื่นได้ไม่รู้จบ',
+                        weights: { greek: 2, void: 1, samsara: 1 }
+                    }
+                ]
+            },
+            {
+                theme: 'มิติที่ ๖ • คำถามสุดท้ายหน้าบานประตู',
+                question: 'บานประตูแห่งปรโลกเปิดออกแล้ว แสงสว่างหรือความมืดเบื้องหน้าเอ่ยถามคุณว่า "เจ้าพร้อมจะละทิ้งทุกสิ่งเพื่อก้าวเข้ามาหรือไม่?" คุณจะตอบว่าอย่างไร?',
+                options: [
+                    {
+                        text: '"ข้าพร้อมแล้ว... ข้าได้ใช้ชีวิตอย่างเต็มที่ และพร้อมคืนสู่ความสงบนิรันดร์"',
+                        reflection: 'คุณมีความพึงพอใจในชีวิต (Ego Integrity) และยอมรับความตายได้อย่างสมบูรณ์แบบ',
+                        weights: { void: 2, samsara: 2, ancestor: 1 }
+                    },
+                    {
+                        text: '"ข้าพร้อม... ขอเพียงให้หัวใจของข้าได้รับการพิสูจน์ว่าบริสุทธิ์และเที่ยงธรรม"',
+                        reflection: 'คุณยึดมั่นในคุณธรรมและพร้อมเผชิญหน้ากับการตรวจสอบความจริงของจิตวิญญาณ',
+                        weights: { egypt: 3, abrahamic: 2 }
+                    },
+                    {
+                        text: '"ข้าพร้อม... หากที่แห่งนั้นทำให้ข้าได้พบกับผู้ที่ข้ารักและเฝ้ารอคอย"',
+                        reflection: 'ความรักคือแรงดึงดูดที่ทรงพลังที่สุดที่นำทางจิตวิญญาณของคุณข้ามพรมแดนแห่งความตาย',
+                        weights: { abrahamic: 2, ancestor: 2, greek: 1 }
+                    },
+                    {
+                        text: '"ข้าพร้อม... โปรดแสดงให้ข้าเห็นความจริงทั้งหมดของจักรวาลนี้เสียที"',
+                        reflection: 'คุณก้าวข้ามความกลัวด้วยจิตวิญญาณของนักสำรวจผู้กระหายในสัจธรรมอันสูงสุด',
+                        weights: { greek: 2, void: 2, samsara: 1 }
+                    }
+                ]
+            }
+        ];
+
+        const REALMS = {
+            samsara: {
+                id: 'samsara',
+                title: 'สังสารวัฏและนิพพาน (Samsara & Nirvana)',
+                tradition: 'พุทธศาสนา / ศาสนาฮินดู / เชน',
+                subtitle: '"การดับสิ้นของความยึดมั่น คืออิสรภาพอันสูงสุดเหนือกาลเวลา"',
+                psychAnalysis: 'ในเชิงจิตวิทยา จิตใต้สำนึกของคุณมีแนวโน้มของการ "ปล่อยวางอัตตา" (Ego Transcendence) สูง คุณมองความทุกข์และความพลัดพรากเป็นส่วนหนึ่งของธรรมชาติ ไม่ได้โหยหาการดำรงอยู่ของตัวตนเดิมไปชั่วนิรันดร์ แต่โหยหาความสงบเย็นและการหลุดพ้นจากภาระทางอารมณ์',
+                beliefAnalysis: 'ตามคติความเชื่อแบบอินเดียโบราณ จิตวิญญาณ (หรือกระแสวิญญาณ) จะเดินทางเวียนว่ายตายเกิดในภพภูมิต่างๆ ตามกฎแห่งกรรมและการเรียนรู้ จนกว่าจะชำระกิเลสและความยึดมั่นให้หมดสิ้น เพื่อเข้าสู่ "นิพพาน" หรือ "โมกษะ" อันเป็นสภาวะแห่งความสงบสมบูรณ์ที่ไม่ต้องกลับมาเกิดและดับอีกต่อไป',
+                svg: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="32" cy="32" r="24"/>
+                        <circle cx="32" cy="32" r="6"/>
+                        <path d="M32 8v18M32 38v18M8 32h18M38 32h18M15 15l12.7 12.7M36.3 36.3L49 49M49 15L36.3 27.7M27.7 36.3L15 49"/>
+                      </svg>`
+            },
+            egypt: {
+                id: 'egypt',
+                title: 'ทุ่งอารูและการชั่งหัวใจ (Field of Reeds & Ma’at)',
+                tradition: 'อารยธรรมอียิปต์โบราณ',
+                subtitle: '"หัวใจที่เบาบางกว่าขนนกแห่งความจริง ย่อมคู่ควรแก่ดินแดนอันอุดมสมบูรณ์"',
+                psychAnalysis: 'จิตใจของคุณให้ความสำคัญอย่างยิ่งกับ "มโนธรรมและระเบียบทางศีลธรรม" (Moral Integrity) คุณเชื่อว่าการกระทำทุกอย่างมีความหมายและต้องมีความยุติธรรมรองรับ การรู้ว่าความดีงามจะได้รับการพิสูจน์อย่างเที่ยงตรงช่วยให้จิตใจของคุณมั่นคงและไม่หวั่นไหวต่อความตาย',
+                beliefAnalysis: 'ชาวอียิปต์โบราณเชื่อว่าหลังความตาย ดวงวิญญาณจะเดินทางสู่โถงพิพากษาของเทพโอซิริส เทพอนูบิสจะนำหัวใจของผู้ตายขึ้นชั่งบนตาชั่งเทียบกับ "ขนนกแห่งเทพีมาอัต" (สัญลักษณ์แห่งความจริงและความยุติธรรม) หากหัวใจเบากว่าขนนก วิญญาณจะได้ข้ามไปสู่ "ทุ่งอารู" สรวงสวรรค์ที่อุดมสมบูรณ์และได้พบกับครอบครัวอีกครั้ง',
+                svg: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M32 10c-5 0-9 4-9 9 0 6 9 13 9 13s9-7 9-13c0-5-4-9-9-9z"/>
+                        <path d="M16 32h32M32 32v24"/>
+                        <path d="M22 46c4-3 16-3 20 0"/>
+                      </svg>`
+            },
+            greek: {
+                id: 'greek',
+                title: 'ยมโลกและทุ่งเอลิเซียม (Hades & Elysian Fields)',
+                tradition: 'อารยธรรมกรีก-โรมันโบราณ',
+                subtitle: '"เกียรติยศ ความทรงจำ และความกล้าหาญ จะนำพาวิญญาณข้ามแม่น้ำสติกซ์"',
+                psychAnalysis: 'คุณเป็นคนที่ให้คุณค่ากับ "ความหมายของเรื่องราวและตัวตน" (Narrative Identity) คุณมองชีวิตเป็นมหากาพย์แห่งการเรียนรู้และการเผชิญหน้ากับชะตากรรม ความทรงจำเกี่ยวกับผู้คน ประสบการณ์ และคุณค่าที่คุณสร้างไว้คือสิ่งที่ทำให้ชีวิตมีความหมายเหนือความตาย',
+                beliefAnalysis: 'ในคติกรีกโบราณ เทพเฮอร์มีสจะนำทางดวงวิญญาณไปพบคนแจวเรือคารอนเพื่อข้ามแม่น้ำสติกซ์สู่ยมโลกของเทพฮาเดส วิญญาณทั่วไปจะพำนักในทุ่งแอสโฟเดลอันเงียบสงบ ส่วนผู้ที่มีคุณธรรม กล้าหาญ และใช้ชีวิตอย่างทรงเกียรติ จะได้รับเชิญสู่ "ทุ่งเอลิเซียม" (Elysium) ดินแดนแห่งแสงสว่างและวีรชน',
+                svg: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M14 48h36M18 48V24M32 48V24M46 48V24"/>
+                        <polygon points="10,24 32,10 54,24"/>
+                        <path d="M12 54c6-2 12 2 20 0s14 2 20 0"/>
+                      </svg>`
+            },
+            abrahamic: {
+                id: 'abrahamic',
+                title: 'สวรรค์และพันธสัญญาชั่วนิรันดร์ (Eternal Paradise)',
+                tradition: 'ศาสนาอับราฮัม (คริสต์ / อิสลาม / ยูดาห์)',
+                subtitle: '"การกลับคืนสู่อ้อมกอดของพระผู้สร้าง ที่ซึ่งน้ำตาและความเจ็บปวดจะมลายหายไป"',
+                psychAnalysis: 'จิตใต้สำนึกของคุณโหยหา "ความมั่นคงทางใจและการเยียวยาอย่างสมบูรณ์" (Ultimate Attachment & Restoration) คุณเชื่อว่ามนุษย์ไม่ได้ถูกสร้างมาอย่างโดดเดี่ยวในจักรวาลที่ไร้จุดหมาย แต่มีเป้าหมายอันสูงส่งและการกลับคืนสู่ความรักอันบริสุทธิ์รออยู่เบื้องหลังความตาย',
+                beliefAnalysis: 'ตามคติความเชื่อแบบเอกเทวนิยม ชีวิตบนโลกคือบททดสอบและพันธสัญญาชั่วคราว เมื่อความตายมาถึง ดวงวิญญาณจะเข้าสู่การรอคอยและการพิพากษาครั้งสุดท้าย ผู้ที่รักษาความศรัทธาและความดีงามจะได้กลับคืนสู่ "สวนสวรรค์" (Heaven / Jannah) อยู่ร่วมกับพระผู้เป็นเจ้าและคนที่รักในสภาวะที่ไร้ความทุกข์ชั่วนิรันดร์',
+                svg: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="32" cy="32" r="10"/>
+                        <path d="M32 6v10M32 48v10M6 32h10M48 32h10M13.6 13.6l7.1 7.1M43.3 43.3l7.1 7.1M50.4 13.6l-7.1 7.1M20.7 43.3l-7.1 7.1"/>
+                      </svg>`
+            },
+            ancestor: {
+                id: 'ancestor',
+                title: 'ดินแดนแห่งบรรพบุรุษและธรรมชาติ (Ancestral & Animist Realm)',
+                tradition: 'ความเชื่อดั้งเดิม / ชินโต / เซลติก / อุษาคเนย์',
+                subtitle: '"เราไม่เคยจากไปไหน เพียงเปลี่ยนรูปเป็นสายลมและร่มเงาเพื่อเฝ้ามองคนรุ่นหลัง"',
+                psychAnalysis: 'คุณมีสายใยความผูกพันแบบ "เชื่อมโยงข้ามรุ่น" (Generational Continuity) สูงมาก ความตายไม่ได้ตัดขาดคุณออกจากคนที่คุณรัก แต่เปลี่ยนบทบาทจากผู้ร่วมเดินทางมาเป็นผู้พิทักษ์ การได้เป็นส่วนหนึ่งของครอบครัวและธรรมชาติทำให้คุณรู้สึกอบอุ่นและไม่โดดเดี่ยว',
+                beliefAnalysis: 'ในคติความเชื่อดั้งเดิมของเอเชีย เซลติก และชินโต โลกคนเป็นและโลกวิญญาณซ้อนทับกันอยู่ ดวงวิญญาณของผู้ล่วงลับจะเดินทางสู่ดินแดนบรรพบุรุษหรือหลอมรวมเข้ากับธรรมชาติ (คามิ / ภูตผีบรรพชน) คอยปกปักรักษาลูกหลาน และกลับมาเยี่ยมเยียนผ่านสายลม ต้นไม้ และพิธีกรรมระลึกถึง',
+                svg: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M32 54V26"/>
+                        <path d="M32 38c-8 0-14-6-14-14 0-6 5-12 14-16 9 4 14 10 14 16 0 8-6 14-14 14z"/>
+                        <path d="M22 54h20M26 46l6-6 6 6"/>
+                      </svg>`
+            },
+            void: {
+                id: 'void',
+                title: 'ความว่างเปล่าอันเป็นนิรันดร์ (Cosmic Return & Peaceful Void)',
+                tradition: 'วัตถุนิยมเชิงปรัชญา / อัชฌัตติกปรัชญา (Existentialism)',
+                subtitle: '"กลับคืนสู่ฝุ่นผงแห่งดวงดาว หลับใหลอย่างสงบไร้ความฝันและไร้ความเจ็บปวด"',
+                psychAnalysis: 'คุณมีวุฒิภาวะทางปัญญาในการยอมรับความจริงเชิงประจักษ์ (Radical Acceptance) คุณไม่จำเป็นต้องพึ่งพาคำสัญญาเรื่องรางวัลหลังความตายเพื่อทำความดี แต่เห็นคุณค่าของ "ปัจจุบันขณะ" เพราะรู้ว่าชีวิตมีเพียงครั้งเดียว ความตายจึงเปรียบเสมือนการหลับลึกที่แสนสงบก่อนที่เราจะถือกำเนิดขึ้น',
+                beliefAnalysis: 'ในมุมมองของนักปรัชญาอย่างเอพิคิวรัสและวิทยาศาสตร์สมัยใหม่ จิตสำนึกเกิดจากการทำงานของร่างกาย เมื่อร่างกายสิ้นสุดลง การรับรู้และความทุกข์ทั้งปวงก็ดับลงอย่างสมบูรณ์ อะตอมทุกอนุภาคในร่างกายจะสลายกลับคืนสู่จักรวาล เพื่อเป็นวัตถุดิบให้แก่ดวงดาวและสิ่งมีชีวิตใหม่ต่อไป',
+                svg: `<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="32" cy="32" r="22" stroke-dasharray="4 4"/>
+                        <circle cx="32" cy="32" r="12"/>
+                        <circle cx="32" cy="32" r="2" fill="currentColor"/>
+                      </svg>`
+            }
+        };
+
+        /**
+         * 2. APPLICATION STATE
+         */
+        let state = {
+            currentStage: 'entrance',
+            previousStage: 'entrance',
+            selectedArchetype: null,
+            currentQuestionIndex: 0,
+            selectedOptionIndex: null,
+            scores: {
+                samsara: 0,
+                egypt: 0,
+                greek: 0,
+                abrahamic: 0,
+                ancestor: 0,
+                void: 0
+            },
+            activeArchiveId: 'samsara'
+        };
+
+        /**
+         * 3. WEB AUDIO API AMBIENT SOUNDSCAPE SYNTHESIZER
+         * Generates deep atmospheric drones, singing bowl harmonics, and interactive chimes
+         */
+        class MysticalAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.isPlaying = false;
+                this.masterGain = null;
+                this.droneNodes = [];
+                this.chimeInterval = null;
+            }
+
+            init() {
+                if (this.ctx) return;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+                
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+                this.masterGain.connect(this.ctx.destination);
+            }
+
+            startAmbient() {
+                try {
+                    this.init();
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                    if (this.isPlaying) return;
+
+                    this.isPlaying = true;
+                    const now = this.ctx.currentTime;
+
+                    // Fade in master volume smoothly
+                    this.masterGain.gain.cancelScheduledValues(now);
+                    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+                    this.masterGain.gain.exponentialRampToValueAtTime(0.32, now + 3);
+
+                    // Create Deep Ethereal Drone (D2 = 73.42Hz, A2 = 110Hz, F3 = 174.61Hz - D minor mystical pad)
+                    const frequencies = [73.42, 110.00, 146.83, 174.61];
+                    frequencies.forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const filter = this.ctx.createBiquadFilter();
+                        const oscGain = this.ctx.createGain();
+
+                        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+                        osc.frequency.setValueAtTime(freq, now);
+
+                        // Subtle slow LFO detune for organic breathing texture
+                        const lfo = this.ctx.createOscillator();
+                        const lfoGain = this.ctx.createGain();
+                        lfo.frequency.setValueAtTime(0.08 + idx * 0.03, now);
+                        lfoGain.gain.setValueAtTime(1.5, now);
+                        lfo.connect(lfoGain);
+                        lfoGain.connect(osc.frequency);
+                        lfo.start();
+
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(320, now);
+
+                        oscGain.gain.setValueAtTime(idx === 0 ? 0.25 : 0.1, now);
+
+                        osc.connect(filter);
+                        filter.connect(oscGain);
+                        oscGain.connect(this.masterGain);
+
+                        osc.start();
+                        this.droneNodes.push({ osc, lfo, oscGain });
+                    });
+
+                    // Periodic Ethereal Singing Bowl / Bell Chimes
+                    this.chimeInterval = setInterval(() => {
+                        if (this.isPlaying) {
+                            this.playRandomEtherealChime();
+                        }
+                    }, 5500);
+
+                    updateAudioUI(true);
+                } catch (e) {
+                    console.warn('Web Audio API prevented:', e);
+                }
+            }
+
+            stopAmbient() {
+                if (!this.isPlaying || !this.ctx) return;
+                this.isPlaying = false;
+                const now = this.ctx.currentTime;
+
+                this.masterGain.gain.cancelScheduledValues(now);
+                this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+                this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
+
+                clearInterval(this.chimeInterval);
+
+                setTimeout(() => {
+                    this.droneNodes.forEach(node => {
+                        try {
+                            node.osc.stop();
+                            node.lfo.stop();
+                        } catch (e) {}
+                    });
+                    this.droneNodes = [];
+                }, 1600);
+
+                updateAudioUI(false);
+            }
+
+            toggle() {
+                if (this.isPlaying) {
+                    this.stopAmbient();
+                } else {
+                    this.startAmbient();
+                }
+            }
+
+            playRandomEtherealChime() {
+                if (!this.ctx || !this.isPlaying) return;
+                // D Minor Pentatonic high notes for singing bowl resonance
+                const notes = [440, 523.25, 587.33, 659.25, 880];
+                const freq = notes[Math.floor(Math.random() * notes.length)];
+                this.playBell(freq, 4.5, 0.08);
+            }
+
+            // Interactive UI Sound Effects
+            playSelectSFX() {
+                if (!this.ctx || !this.isPlaying) return;
+                this.playBell(587.33, 2.2, 0.14); // D5
+                setTimeout(() => this.playBell(880, 2.8, 0.09), 120); // A5
+            }
+
+            playTransitionSFX() {
+                if (!this.ctx || !this.isPlaying) return;
+                this.playBell(293.66, 3.5, 0.18); // Deep D4 gong
+            }
+
+            playBell(freq, duration, volume) {
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const harmonic = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    harmonic.type = 'sine';
+                    harmonic.frequency.setValueAtTime(freq * 2.005, now); // Singing bowl overtone
+
+                    const harmGain = this.ctx.createGain();
+                    harmGain.gain.setValueAtTime(0.25, now);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(volume, now + 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                    osc.connect(gain);
+                    harmonic.connect(harmGain);
+                    harmGain.connect(gain);
+                    gain.connect(this.masterGain);
+
+                    osc.start(now);
+                    harmonic.start(now);
+                    osc.stop(now + duration + 0.1);
+                    harmonic.stop(now + duration + 0.1);
+                } catch (e) {}
+            }
+        }
+
+        const audioEngine = new MysticalAudioEngine();
+
+        function toggleAudio() {
+            audioEngine.toggle();
+        }
+
+        function updateAudioUI(active) {
+            const statusText = document.getElementById('audioStatusText');
+            const eq1 = document.getElementById('eq1');
+            const eq2 = document.getElementById('eq2');
+            const eq3 = document.getElementById('eq3');
+
+            if (active) {
+                statusText.textContent = 'เสียงบรรยากาศ: เปิด';
+                eq1.className = 'w-[2px] bg-gold rounded-full eq-bar-1';
+                eq2.className = 'w-[2px] bg-gold rounded-full eq-bar-2';
+                eq3.className = 'w-[2px] bg-gold rounded-full eq-bar-3';
+            } else {
+                statusText.textContent = 'เสียงบรรยากาศ: ปิด';
+                eq1.className = 'w-[2px] h-1 bg-mist rounded-full';
+                eq2.className = 'w-[2px] h-1 bg-mist rounded-full';
+                eq3.className = 'w-[2px] h-1 bg-mist rounded-full';
+            }
+        }
+
+        /**
+         * 4. FLOATING SPIRIT ORBS CANVAS PARTICLE SYSTEM
+         */
+        function initSpiritCanvas() {
+            const canvas = document.getElementById('spiritCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let width, height;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            class SpiritOrb {
+                constructor() {
+                    this.reset(true);
+                }
+                reset(initial = false) {
+                    this.x = Math.random() * width;
+                    this.y = initial ? Math.random() * height : height + 20;
+                    this.radius = Math.random() * 2.2 + 0.6;
+                    this.speedY = -(Math.random() * 0.35 + 0.1);
+                    this.speedX = (Math.random() - 0.5) * 0.25;
+                    this.alpha = Math.random() * 0.5 + 0.1;
+                    this.pulseSpeed = Math.random() * 0.015 + 0.005;
+                    this.angle = Math.random() * Math.PI * 2;
+                    // Gold or Pale Violet tint
+                    this.isGold = Math.random() > 0.3;
+                }
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX + Math.sin(this.angle) * 0.15;
+                    this.angle += this.pulseSpeed;
+                    const currentAlpha = this.alpha + Math.sin(this.angle * 2) * 0.15;
+
+                    if (this.y < -20) {
+                        this.reset(false);
+                    }
+
+                    ctx.beginPath();
+                    const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius * 4);
+                    if (this.isGold) {
+                        gradient.addColorStop(0, `rgba(212, 175, 55, ${Math.max(0, currentAlpha)})`);
+                        gradient.addColorStop(1, 'rgba(212, 175, 55, 0)');
+                    } else {
+                        gradient.addColorStop(0, `rgba(180, 165, 220, ${Math.max(0, currentAlpha * 0.8)})`);
+                        gradient.addColorStop(1, 'rgba(180, 165, 220, 0)');
+                    }
+                    ctx.fillStyle = gradient;
+                    ctx.arc(this.x, this.y, this.radius * 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            const particleCount = Math.min(65, Math.floor((width * height) / 18000));
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new SpiritOrb());
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => p.update());
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        /**
+         * 5. STAGE NAVIGATION & EXHIBITION FLOW
+         */
+        function switchStage(stageId) {
+            const stages = ['entrance', 'characters', 'quiz', 'result', 'contact'];
+            stages.forEach(id => {
+                const el = document.getElementById(`stage-${id}`);
+                if (id === stageId) {
+                    el.classList.remove('stage-hidden');
+                    el.classList.add('stage-active');
+                } else {
+                    el.classList.remove('stage-active');
+                    el.classList.add('stage-hidden');
+                }
+            });
+            state.currentStage = stageId;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openContactStage() {
+            if (state.currentStage !== 'contact') {
+                state.previousStage = state.currentStage;
+            }
+            audioEngine.playTransitionSFX();
+            switchStage('contact');
+        }
+
+        function returnFromContact() {
+            audioEngine.playTransitionSFX();
+            switchStage(state.previousStage || 'entrance');
+        }
+
+        function copyAdvisorPhone() {
+            const phoneNumber = '0659252594';
+            const labelEl = document.getElementById('copyPhoneLabel');
+            const btnEl = document.getElementById('copyPhoneBtn');
+
+            const textArea = document.createElement('textarea');
+            textArea.value = phoneNumber;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                audioEngine.playSelectSFX();
+                labelEl.textContent = 'คัดลอกเบอร์โทรแล้ว ✓';
+                btnEl.classList.add('border-gold', 'bg-gold/20', 'text-gold-light');
+                setTimeout(() => {
+                    labelEl.textContent = 'คัดลอกเบอร์โทร';
+                    btnEl.classList.remove('border-gold', 'bg-gold/20', 'text-gold-light');
+                }, 2500);
+            } catch (err) {
+                console.warn('Copy failed:', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function enterExhibition() {
+            // Start ambient music automatically on user's first gesture
+            audioEngine.startAmbient();
+            audioEngine.playTransitionSFX();
+            renderCharacters();
+            switchStage('characters');
+        }
+
+        function renderCharacters() {
+            const grid = document.getElementById('characterGrid');
+            grid.innerHTML = ARCHETYPES.map(char => `
+                <div onclick="selectCharacter('${char.id}')" class="card-mystic rounded-2xl p-6 flex flex-col justify-between cursor-pointer group">
+                    <div>
+                        <div class="w-16 h-16 rounded-2xl bg-void/80 border border-gold/30 group-hover:border-gold flex items-center justify-center text-gold mb-5 transition-all group-hover:scale-105 shadow-inner">
+                            ${char.svg}
+                        </div>
+                        <span class="font-cinzel text-[11px] tracking-[0.2em] text-gold/80 block mb-1">${char.engTitle}</span>
+                        <h3 class="font-serifThai text-xl font-semibold text-parchment group-hover:text-gold-light transition-colors mb-3">
+                            ${char.name}
+                        </h3>
+                        <p class="font-serifThai text-xs text-gold-light/90 italic mb-3 leading-relaxed">
+                            ${char.quote}
+                        </p>
+                        <p class="font-serifThai text-sm text-mist leading-relaxed font-light">
+                            ${char.desc}
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-gold/15 flex items-center justify-between text-xs font-sansThai text-gold group-hover:translate-x-1 transition-transform">
+                        <span>เลือกตัวแทนจิตวิญญาณนี้</span>
+                        <span>→</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectCharacter(archetypeId) {
+            const chosen = ARCHETYPES.find(a => a.id === archetypeId);
+            if (!chosen) return;
+
+            state.selectedArchetype = chosen;
+            state.currentQuestionIndex = 0;
+            // Reset & apply archetype initial psychological affinity
+            state.scores = { samsara: 0, egypt: 0, greek: 0, abrahamic: 0, ancestor: 0, void: 0 };
+            Object.entries(chosen.bonuses).forEach(([realm, pts]) => {
+                state.scores[realm] += pts;
+            });
+
+            audioEngine.playSelectSFX();
+            setupQuizHeader();
+            renderQuestion();
+            switchStage('quiz');
+        }
+
+        function setupQuizHeader() {
+            document.getElementById('quizAvatarBadge').innerHTML = state.selectedArchetype.svg;
+            document.getElementById('quizArchetypeName').textContent = state.selectedArchetype.name;
+        }
+
+        function renderLanternProgress() {
+            const container = document.getElementById('lanternProgressContainer');
+            const total = QUESTIONS.length;
+            let html = '';
+            for (let i = 0; i < total; i++) {
+                const isCompleted = i < state.currentQuestionIndex;
+                const isCurrent = i === state.currentQuestionIndex;
+                if (isCompleted) {
+                    html += `<div class="w-3.5 h-3.5 rounded-full bg-gold shadow-[0_0_10px_#d4af37]" title="ผ่านด่านที่ ${i+1}"></div>`;
+                } else if (isCurrent) {
+                    html += `<div class="w-4 h-4 rounded-full border-2 border-gold bg-gold/30 lantern-active" title="กำลังเผชิญด่านที่ ${i+1}"></div>`;
+                } else {
+                    html += `<div class="w-3 h-3 rounded-full border border-mist/40 bg-void" title="ด่านที่ ${i+1}"></div>`;
+                }
+            }
+            container.innerHTML = html;
+            document.getElementById('questionCounterText').textContent = `ด่านทดสอบที่ ${state.currentQuestionIndex + 1} จาก ${total}`;
+        }
+
+        function renderQuestion() {
+            state.selectedOptionIndex = null;
+            renderLanternProgress();
+
+            const qObj = QUESTIONS[state.currentQuestionIndex];
+            document.getElementById('questionThemeTag').textContent = qObj.theme;
+            document.getElementById('questionText').textContent = qObj.question;
+
+            const reflectionOverlay = document.getElementById('reflectionOverlay');
+            reflectionOverlay.classList.add('hidden');
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = qObj.options.map((opt, idx) => `
+                <button id="opt-btn-${idx}" onclick="chooseOption(${idx})" class="w-full text-left p-4 sm:p-5 rounded-xl border border-gold/20 bg-void/60 hover:bg-gold/10 hover:border-gold/60 transition-all duration-300 flex items-start gap-4 group cursor-pointer">
+                    <span class="w-7 h-7 rounded-full border border-gold/40 group-hover:border-gold flex items-center justify-center text-xs font-cinzel text-gold shrink-0 mt-0.5 transition-colors">
+                        ${['I', 'II', 'III', 'IV'][idx]}
+                    </span>
+                    <span class="font-serifThai text-sm sm:text-base text-parchment/90 group-hover:text-parchment leading-relaxed">
+                        ${opt.text}
+                    </span>
+                </button>
+            `).join('');
+        }
+
+        function chooseOption(idx) {
+            const qObj = QUESTIONS[state.currentQuestionIndex];
+            const chosenOpt = qObj.options[idx];
+
+            // Highlight selected button and dim others
+            qObj.options.forEach((_, i) => {
+                const btn = document.getElementById(`opt-btn-${i}`);
+                if (i === idx) {
+                    btn.classList.remove('bg-void/60', 'border-gold/20');
+                    btn.classList.add('bg-gold/20', 'border-gold', 'shadow-[0_0_20px_rgba(212,175,55,0.2)]');
+                } else {
+                    btn.classList.remove('bg-gold/20', 'border-gold');
+                    btn.classList.add('bg-void/40', 'border-gold/10', 'opacity-60');
+                }
+            });
+
+            // Save temporary selection for scoring upon proceeding
+            state.selectedOptionIndex = idx;
+            audioEngine.playSelectSFX();
+
+            // Show Psychological Reflection
+            document.getElementById('reflectionText').textContent = chosenOpt.reflection;
+            const nextBtnLabel = document.getElementById('nextBtnLabel');
+            nextBtnLabel.textContent = (state.currentQuestionIndex === QUESTIONS.length - 1) 
+                ? 'เปิดประตูสู่ปรโลกของคุณ' 
+                : 'ก้าวสู่บททดสอบถัดไป';
+
+            const overlay = document.getElementById('reflectionOverlay');
+            overlay.classList.remove('hidden');
+        }
+
+        function proceedToNextQuestion() {
+            if (state.selectedOptionIndex === null) return;
+
+            // Add weights of confirmed answer
+            const qObj = QUESTIONS[state.currentQuestionIndex];
+            const chosenOpt = qObj.options[state.selectedOptionIndex];
+            Object.entries(chosenOpt.weights).forEach(([realm, pts]) => {
+                state.scores[realm] += pts;
+            });
+
+            if (state.currentQuestionIndex < QUESTIONS.length - 1) {
+                state.currentQuestionIndex++;
+                audioEngine.playTransitionSFX();
+                renderQuestion();
+            } else {
+                // Finished all 6 questions -> Reveal Afterlife Realm
+                audioEngine.playTransitionSFX();
+                calculateAndRevealResult();
+            }
+        }
+
+        function calculateAndRevealResult() {
+            // Sort realms by score descending
+            const sortedRealms = Object.entries(state.scores)
+                .map(([key, score]) => ({ key, score, data: REALMS[key] }))
+                .sort((a, b) => b.score - a.score);
+
+            const topRealm = sortedRealms[0].data;
+            state.activeArchiveId = topRealm.id;
+
+            // Populate Result UI
+            document.getElementById('resultEmblem').innerHTML = topRealm.svg;
+            document.getElementById('resultTraditionBadge').textContent = topRealm.tradition;
+            document.getElementById('resultArchetypeMatch').textContent = `ตัวแทนจิตวิญญาณ: ${state.selectedArchetype.name}`;
+            document.getElementById('resultRealmTitle').textContent = topRealm.title;
+            document.getElementById('resultSubtitle').textContent = topRealm.subtitle;
+            document.getElementById('resultPsychText').textContent = topRealm.psychAnalysis;
+            document.getElementById('resultBeliefText').textContent = topRealm.beliefAnalysis;
+
+            // Render Affinity Percentage Bars
+            const totalPoints = sortedRealms.reduce((sum, item) => sum + item.score, 0) || 1;
+            const barsContainer = document.getElementById('affinityBarsContainer');
+            barsContainer.innerHTML = sortedRealms.map((item, idx) => {
+                const pct = Math.round((item.score / totalPoints) * 100);
+                const isTop = idx === 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-sansThai mb-1">
+                            <span class="${isTop ? 'text-gold-light font-medium' : 'text-parchment/80'}">${item.data.title.split('(')[0].trim()}</span>
+                            <span class="${isTop ? 'text-gold' : 'text-mist'}">${pct}%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-void rounded-full overflow-hidden border border-gold/10">
+                            <div class="h-full rounded-full transition-all duration-1000 ${isTop ? 'bg-gradient-to-r from-gold-dim to-gold' : 'bg-mist/50'}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            switchStage('result');
+        }
+
+        /**
+         * 6. COMPARATIVE EXHIBITION ARCHIVE MODAL
+         */
+        function openModalArchive(realmId = null) {
+            if (realmId) {
+                state.activeArchiveId = realmId;
+            }
+            audioEngine.playSelectSFX();
+            renderArchiveModal();
+            const modal = document.getElementById('archiveModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModalArchive() {
+            const modal = document.getElementById('archiveModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectArchiveTab(realmId) {
+            state.activeArchiveId = realmId;
+            audioEngine.playSelectSFX();
+            renderArchiveModal();
+        }
+
+        function renderArchiveModal() {
+            const tabsContainer = document.getElementById('archiveTabs');
+            const detailContainer = document.getElementById('archiveDetailContent');
+
+            tabsContainer.innerHTML = Object.values(REALMS).map(realm => {
+                const active = realm.id === state.activeArchiveId;
+                return `
+                    <button onclick="selectArchiveTab('${realm.id}')" class="px-4 py-2 rounded-full text-xs font-sansThai transition-all cursor-pointer ${
+                        active 
+                        ? 'bg-gold text-void font-medium shadow-[0_0_15px_rgba(212,175,55,0.4)]' 
+                        : 'bg-mystic/80 text-parchment/80 border border-gold/25 hover:border-gold/60'
+                    }">
+                        ${realm.title.split('(')[0].trim()}
+                    </button>
+                `;
+            }).join('');
+
+            const current = REALMS[state.activeArchiveId];
+            detailContainer.innerHTML = `
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 pb-6 border-b border-gold/20">
+                    <div class="w-20 h-20 rounded-2xl bg-mystic border border-gold/40 flex items-center justify-center text-gold shrink-0">
+                        ${current.svg}
+                    </div>
+                    <div class="text-center sm:text-left">
+                        <span class="inline-block px-3 py-1 rounded-full bg-gold/15 border border-gold/35 text-gold text-xs font-sansThai mb-2">
+                            ${current.tradition}
+                        </span>
+                        <h4 class="font-serifThai text-2xl font-bold text-gold-light mb-1">${current.title}</h4>
+                        <p class="font-serifThai text-sm sm:text-base text-parchment/85 italic">${current.subtitle}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+                    <div>
+                        <h5 class="font-sansThai text-xs text-gold uppercase tracking-wider mb-2">มุมมองมานุษยวิทยาและคติความเชื่อ</h5>
+                        <p class="font-serifThai text-sm sm:text-base text-parchment/90 leading-relaxed">${current.beliefAnalysis}</p>
+                    </div>
+                    <div>
+                        <h5 class="font-sansThai text-xs text-gold uppercase tracking-wider mb-2">การตีความเชิงจิตวิทยามนุษย์</h5>
+                        <p class="font-serifThai text-sm sm:text-base text-parchment/90 leading-relaxed">${current.psychAnalysis}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * 7. RESET & INITIALIZATION
+         */
+        function confirmResetPrompt() {
+            if (state.currentStage === 'entrance') return;
+            const modal = document.getElementById('resetConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetPrompt() {
+            const modal = document.getElementById('resetConfirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeResetFromPrompt() {
+            closeResetPrompt();
+            resetJourney();
+        }
+
+        function resetJourney() {
+            audioEngine.playTransitionSFX();
+            state.selectedArchetype = null;
+            state.currentQuestionIndex = 0;
+            state.selectedOptionIndex = null;
+            state.scores = { samsara: 0, egypt: 0, greek: 0, abrahamic: 0, ancestor: 0, void: 0 };
+            switchStage('entrance');
+        }
+
+        // Start Canvas Particles on Window Load
+        window.onload = function() {
+            initSpiritCanvas();
+        };
+    </script>
+</body>
+</html>
